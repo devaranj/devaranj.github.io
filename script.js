@@ -5,16 +5,14 @@
   /* theme toggle */
   var themeBtn = document.getElementById("theme");
   function isDark() {
-    var t = root.getAttribute("data-theme");
-    if (t) return t === "dark";
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    return root.getAttribute("data-theme") !== "light";
   }
   themeBtn.addEventListener("click", function () {
     var next = isDark() ? "light" : "dark";
     root.setAttribute("data-theme", next);
     try { localStorage.setItem("theme", next); } catch (e) {}
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute("content", next === "dark" ? "#11151a" : "#f3f0e8");
+    if (m) m.setAttribute("content", next === "dark" ? "#14171a" : "#d9dcdf");
   });
 
   /* mobile menu */
