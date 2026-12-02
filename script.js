@@ -78,4 +78,79 @@
   } else {
     els.forEach(function (el) { el.classList.add("in"); });
   }
+
+  /* ---- moving machinery ---- */
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var NS = "http://www.w3.org/2000/svg";
+  var trains = Array.prototype.slice.call(document.querySelectorAll("[data-train]")).map(function (svg) {
+    var gears = Array.prototype.slice.call(svg.querySelectorAll("g[data-n]")).map(function (g) {
+      return { el: g, n: +g.getAttribute("data-n"), x: g.getAttribute("data-x"), y: g.getAttribute("data-y") };
+    });
+    return { svg: svg, gears: gears, dir: +svg.getAttribute("data-dir"), speed: +svg.getAttribute("data-speed"), k: +svg.getAttribute("data-k"), vis: true };
+  });
+  function setTrain(tr, a) {
+    var prev = null, rot = a;
+    tr.gears.forEach(function (g, i) {
+      if (i) rot = 180 / g.n - prev.rot * prev.n / g.n;
+      g.rot = rot; g.n = g.n; prev = g;
+      g.el.setAttribute("transform", "translate(" + g.x + " " + g.y + ") rotate(" + rot.toFixed(2) + ")");
+    });
+  }
+  var needle = document.getElementById("needle");
+  var pr = {
+    fly: document.getElementById("pFly"), rod: document.getElementById("pRod"), crank: document.getElementById("pCrank"),
+    piston: document.getElementById("pPiston"), pin: document.getElementById("pPin"), press: document.getElementById("pPress")
+  };
+  var machineVisible = true, machine = document.querySelector(".machine");
+  function setPiston(th) {
+    if (!pr.fly) return;
+    var cx = 90, cy = 150, r = 30, L = 112;
+    var px = cx + r * Math.cos(th), py = cy + r * Math.sin(th);
+    var sx = px + Math.sqrt(L * L - (py - cy) * (py - cy));
+    pr.fly.setAttribute("transform", "rotate(" + (th * 180 / Math.PI).toFixed(1) + " 90 150)");
+    pr.crank.setAttribute("x2", px); pr.crank.setAttribute("y2", py);
+    pr.pin.setAttribute("cx", px); pr.pin.setAttribute("cy", py);
+    pr.rod.setAttribute("x1", px); pr.rod.setAttribute("y1", py); pr.rod.setAttribute("x2", sx); pr.rod.setAttribute("y2", cy);
+    pr.piston.setAttribute("x", sx); pr.press.setAttribute("x", sx + 32); pr.press.setAttribute("width", Math.max(0, 268 - sx - 32));
+    pr.press.setAttribute("opacity", (0.12 + 0.5 * (1 - (sx - 172) / 56)).toFixed(2));
+  }
+  function setNeedle(v) { if (needle) needle.setAttribute("transform", "rotate(" + (-120 + 240 * v).toFixed(1) + " 70 76)"); }
+
+  if ("IntersectionObserver" in window) {
+    var vio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        trains.forEach(function (t) { if (t.svg === e.target || t.svg.parentNode === e.target) t.vis = e.isIntersecting; });
+        if (machine && e.target === machine) machineVisible = e.isIntersecting;
+      });
+    });
+    trains.forEach(function (t) { vio.observe(t.svg.classList.contains("train-hero") ? t.svg : (t.svg.parentNode.classList.contains("bg-train") ? t.svg.parentNode : t.svg)); });
+    if (machine) vio.observe(machine);
+  }
+
+  var lastY = window.scrollY, vel = 0, rpm = 0.15, theta = 0, lastT = 0;
+  function frame(ts) {
+    var y = window.scrollY, t = ts / 1000, dt = Math.min(0.05, t - lastT); lastT = t;
+    vel += (Math.abs(y - lastY) - vel) * 0.15; lastY = y;
+    trains.forEach(function (tr) { if (tr.vis) setTrain(tr, tr.dir * (t * tr.speed + y * tr.k)); });
+    var target = 0.2 + 0.05 * Math.sin(t * 1.7) + 0.03 * Math.sin(t * 4.1) + Math.min(0.65, vel / 40);
+    rpm += (target - rpm) * 0.1; setNeedle(rpm);
+    if (machineVisible) { theta += dt * (2.2 + Math.min(8, vel * 0.25)); setPiston(theta); }
+    requestAnimationFrame(frame);
+  }
+  if (reduce) {
+    trains.forEach(function (tr) { setTrain(tr, 0); });
+    setNeedle(0.3); setPiston(0.6);
+  } else {
+    requestAnimationFrame(frame);
+  }
+
+  /* scroll progress (torque bar) */
+  var torque = document.querySelector(".torque");
+  function prog() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    torque.style.setProperty("--p", h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)).toFixed(4) : 0);
+  }
+  window.addEventListener("scroll", prog, { passive: true });
+  window.addEventListener("resize", prog);
+  prog();
 })();

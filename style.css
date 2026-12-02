@@ -86,17 +86,20 @@ a{color:inherit}
 }
 
 /* hazard stripe divider */
-.hazard{
-  height:14px;border-block:2px solid #0c0e10;
+.hazard{position:relative;height:14px;border-block:2px solid #0c0e10;overflow:hidden}
+.hazard::before{
+  content:"";position:absolute;top:0;bottom:0;left:-80px;right:0;
   background:repeating-linear-gradient(-45deg,var(--accent) 0 14px,#16191c 14px 28px);
+  animation:belt 1.6s linear infinite;
 }
+@keyframes belt{to{transform:translateX(39.598px)}}
 
 /* ---------- nav ---------- */
 .nav{
   position:sticky;top:0;z-index:50;
   background:color-mix(in srgb,var(--bg) 94%,transparent);
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  border-bottom:3px solid var(--accent);
+  border-bottom:3px solid var(--edge);
 }
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);letter-spacing:.08em;font-size:1.35rem;line-height:1}
@@ -400,3 +403,33 @@ dialog.lb button{font:inherit;font-family:var(--mono);font-weight:700;text-trans
   .exp{padding:24px 20px}
   .btn{padding:11px 16px}
 }
+
+/* ---------- moving machinery ---------- */
+.train-hero{position:absolute;right:-20px;bottom:18px;width:640px;height:auto;color:var(--ink);opacity:.1;pointer-events:none}
+.gauge{
+  position:absolute;z-index:1;top:70px;right:max(20px,calc((100% - 1120px)/2));width:170px;height:auto;
+  color:var(--ink);filter:drop-shadow(3px 3px 0 rgba(0,0,0,.35));
+}
+.hero .wrap{z-index:2}
+.bg-train{position:fixed;top:50%;z-index:0;width:200px;height:640px;margin-top:-320px;color:var(--ink);opacity:.07;pointer-events:none}
+.bg-train.left{left:-70px}
+.bg-train.right{right:-70px}
+.bg-train svg{width:100%;height:100%;display:block}
+main,footer,.nav{position:relative;z-index:1}
+.nav{position:sticky;z-index:50}
+.torque{position:absolute;left:0;right:0;bottom:-3px;height:3px;pointer-events:none;--p:0}
+.torque i{position:absolute;inset:0;background:var(--accent);transform-origin:left;transform:scaleX(var(--p))}
+.torque svg{
+  position:absolute;top:50%;left:calc(var(--p) * 100%);width:20px;height:20px;color:var(--accent);
+  transform:translate(-50%,-50%) rotate(calc(var(--p) * 2880deg));filter:drop-shadow(0 0 4px rgba(255,176,0,.6));
+}
+.contact{position:relative;overflow:hidden}
+.machine{position:absolute;right:max(20px,calc((100% - 1120px)/2));bottom:60px;width:420px;height:auto;color:var(--ink);opacity:.5;pointer-events:none}
+.js h1 span{animation:stamp .7s cubic-bezier(.2,.9,.3,1.2) both}
+.js h1 span:nth-child(2){animation-delay:.18s}
+@keyframes stamp{0%{opacity:0;transform:translateY(-34px) scale(1.12)}60%{opacity:1;transform:translateY(3px) scale(.995)}100%{transform:none}}
+.project{transition:border-color .2s,box-shadow .2s}
+.project:hover{border-color:var(--accent)}
+@media (max-width:1180px){.bg-train{display:none}}
+@media (max-width:960px){.gauge{display:none}.machine{display:none}.train-hero{width:420px;opacity:.08}}
+@media (prefers-reduced-motion:reduce){.hazard::before,.js h1 span{animation:none}}
